@@ -3,10 +3,8 @@
 import { useState } from "react";
 
 // парсинг формата YAML
-import yaml from "js-yaml";
-
-// библиотека проверки валидации openapi (готовая)
-import { Validator } from "@seriousme/openapi-schema-validator";
+import * as yaml from "js-yaml";
+import { validateSchema } from "@/actions/validateSchema";
 
 export const SchemaLoader = () => {
   // состояние инпута
@@ -29,6 +27,7 @@ export const SchemaLoader = () => {
     if (inputText.trim() === "") {
       setErrors(["Введите формат спецификации"]);
       setSuccessMsg("");
+      console.log("Введите правильный формат");
       return;
     }
 
@@ -43,25 +42,32 @@ export const SchemaLoader = () => {
       // пустой catch, просто идем дальшше
     }
 
-    // пробуем парсить как YAML
-    try {
-      const isYAML = yaml.load(inputText);
+    if (format === null) {
+      // пробуем парсить как YAML
+      try {
+        const isYAML = yaml.load(inputText);
 
-      if (typeof isYAML === "object" && isYAML !== null) {
-        console.log("It is YAML");
-        format = "yaml";
-      } else {
+        if (typeof isYAML === "object" && isYAML !== null) {
+          console.log("It is YAML");
+          format = "yaml";
+        } else {
+          // пустой catch, просто идем дальшше
+        }
+      } catch {
         // пустой catch, просто идем дальшше
       }
-    } catch {
-      // пустой catch, просто идем дальшше
     }
 
     if (format === null) {
       setErrors(["Не валидный формат (JSON или YAML)"]);
       setSuccessMsg("");
       console.log("Неправильный формат");
+      return;
     }
+
+    const isApiValid = await validateSchema(inputText);
+
+    console.log("API валидация :", isApiValid);
   };
 
   return (
@@ -69,7 +75,7 @@ export const SchemaLoader = () => {
       <textarea
         value={inputText}
         onChange={(e) => setInputText(e.target.value)}
-        placeholder="Paste or write an OpenAPI specification (JSON or YAML)"
+        placeholder="Втавьте или напишите верный формат (JSON or YAML)"
         rows={20}
         cols={80}
       />
