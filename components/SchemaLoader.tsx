@@ -90,10 +90,11 @@ export const SchemaLoader = () => {
 
   console.log("ValidSchema :", validSchema);
 
+  // менять форматы json - yaml (только если валидный ответ после проверки!)
   function toogleFormat(text: string, oldFormat: string | null) {
     if (oldFormat === "json") {
-      const jsonParsed = JSON.parse(text);
-      const yamlFormat = yaml.dump(jsonParsed);
+      //const jsonParsed = JSON.parse(text);
+      const yamlFormat = yaml.dump(validSchema);
       setInputText(yamlFormat);
       setFormat("yaml");
     } else if (oldFormat === "yaml") {
@@ -102,6 +103,22 @@ export const SchemaLoader = () => {
       setInputText(jsonFormat);
       setFormat("json");
     }
+  }
+
+  function loadFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const loadedFile = e.target.files?.[0];
+    if (!loadedFile) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const currentText = event.target?.result;
+
+      if (typeof currentText === "string") {
+        setInputText(currentText);
+      }
+    };
+
+    reader.readAsText(loadedFile);
   }
 
   return (
@@ -132,7 +149,7 @@ export const SchemaLoader = () => {
         <input
           type="file"
           accept=".json,.yaml,.yml"
-          onChange={() => console.log("Загрузка")}
+          onChange={(e) => loadFile(e)}
         />
       </label>
     </div>
