@@ -4,7 +4,8 @@ import { useState } from "react";
 
 // парсинг формата YAML
 import * as yaml from "js-yaml";
-import { validateSchema } from "@/actions/validateSchema";
+import { checkValidateSchema } from "@/actions/checkValidateSchema";
+import { btn, notActiveBtn, textarea } from "@/styles/styles";
 
 export const SchemaLoader = () => {
   // состояние инпута
@@ -17,39 +18,56 @@ export const SchemaLoader = () => {
   // здесь тип unknown, т.к. очень большое описание типа
   const [validSchema, setValidSchema] = useState<unknown>(null);
 
+  // глобальный формат текущего текста в openApi JSON / YAML
+  const [format, setFormat] = useState<string>("");
+
+  // помимо изменения состояния текста, при любом изменении теста
+  // сбрасывает validSchema = null (т.е. проверить на валидность ЗАНОВО)
+  // сбрасываем состняие глобального формат текста openApi
+  function handleInput(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    setInputText(e.target.value);
+    setValidSchema(null);
+    setFormat("Неправильный формат");
+  }
+
   // состояния сообщения об успехе
   const [successMsg, setSuccessMsg] = useState("");
 
   // запуск проверки текста инпута на валид и прочее
   // проверяем на форматы. Записываем errors или successMsg
   const handleLoad = async () => {
+    // обрезать пробелы
+    const trimedText = inputText.trim();
+
     // если пустая строка
-    if (inputText.trim() === "") {
+    if (trimedText === "") {
       setErrors(["Введите формат спецификации"]);
       setSuccessMsg("");
       console.log("Введите правильный формат");
       return;
     }
 
-    let format: "json" | "yaml" | null = null;
+    //let format: "json" | "yaml" | null = null;
 
     // пробуем парсить как JSON
     try {
-      JSON.parse(inputText);
+      JSON.parse(trimedText);
       console.log("It is JSON");
-      format = "json";
+      setFormat("json");
     } catch {
       // пустой catch, просто идем дальшше
     }
 
-    if (format === null) {
+    // нужна проверка на начало строки не с "{" или "[", т.к. фортмат JSON
+    // любой строки внутри читает как YAML (а должен быть НЕВАЛИД!)
+    if (!trimedText.startsWith("{") && !trimedText.startsWith("[")) {
       // пробуем парсить как YAML
       try {
-        const isYAML = yaml.load(inputText);
+        const isYAML = yaml.load(trimedText);
 
         if (typeof isYAML === "object" && isYAML !== null) {
           console.log("It is YAML");
-          format = "yaml";
+          setFormat("yaml");
         } else {
           // пустой catch, просто идем дальшше
         }
@@ -59,29 +77,45 @@ export const SchemaLoader = () => {
     }
 
     if (format === null) {
-      setErrors(["Не валидный формат (JSON или YAML)"]);
+      setErrors(["Невалидный формат (JSON или YAML)"]);
       setSuccessMsg("");
       console.log("Неправильный формат");
       return;
     }
 
-    const isApiValid = await validateSchema(inputText);
+    const isApiValid = await checkValidateSchema(inputText);
+    setValidSchema(isApiValid);
 
     console.log("API валидация :", isApiValid);
   };
+
+  function toogleFormat() {
+    console.log(format);
+  }
 
   return (
     <div>
       <textarea
         value={inputText}
-        onChange={(e) => setInputText(e.target.value)}
+        onChange={(e) => handleInput(e)}
         placeholder="Втавьте или напишите верный формат (JSON or YAML)"
-        rows={20}
+        rows={15}
         cols={80}
+        className={textarea}
       />
-      <button type="button" onClick={handleLoad}>
+      <button type="button" onClick={handleLoad} className={btn}>
         Load
       </button>
+
+      <button
+        type="button"
+        onClick={() => toogleFormat()}
+        className={`${btn} ${notActiveBtn}`}
+        disabled={!validSchema}
+      >
+        Format
+      </button>
+      <p>{format}</p>
     </div>
   );
 };

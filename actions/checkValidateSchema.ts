@@ -5,7 +5,7 @@
 // библиотека проверки валидации openapi (готовая)
 import { Validator } from "@seriousme/openapi-schema-validator";
 
-export async function validateSchema(apiText: string) {
+export async function checkValidateSchema(apiText: string) {
   // валидатор только после клика, чтобы не создавался при
   // каждом ререндере. Только если формат JSON / YAML
   const validatorApi = new Validator();
