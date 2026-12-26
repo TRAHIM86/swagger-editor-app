@@ -6,6 +6,7 @@ import { useState } from "react";
 import * as yaml from "js-yaml";
 import { checkValidateSchema } from "@/actions/checkValidateSchema";
 import { btn, notActiveBtn, textarea } from "@/styles/styles";
+import { SchemaType } from "@/types";
 
 export const SchemaLoader = () => {
   // состояние инпута
@@ -16,7 +17,7 @@ export const SchemaLoader = () => {
 
   // состояние схемы - хранит саму проверенную схему
   // здесь тип unknown, т.к. очень большое описание типа
-  const [validSchema, setValidSchema] = useState<unknown>(null);
+  const [validSchema, setValidSchema] = useState<SchemaType | null>(null);
 
   // глобальный формат текущего текста в openApi JSON / YAML
   const [format, setFormat] = useState<string>("");
@@ -87,17 +88,17 @@ export const SchemaLoader = () => {
     console.log("API валидация :", isApiValid);
   };
 
+  console.log("ValidSchema :", validSchema);
+
   function toogleFormat(text: string, oldFormat: string | null) {
     if (oldFormat === "json") {
       const jsonParsed = JSON.parse(text);
       const yamlFormat = yaml.dump(jsonParsed);
-      setValidSchema(yamlFormat);
       setInputText(yamlFormat);
       setFormat("yaml");
     } else if (oldFormat === "yaml") {
-      const yamlLoaded = yaml.load(text);
-      const jsonFormat = JSON.stringify(yamlLoaded, null, 2);
-      setValidSchema(jsonFormat);
+      //const yamlLoaded = yaml.load(text);
+      const jsonFormat = JSON.stringify(validSchema?.specification, null, 2);
       setInputText(jsonFormat);
       setFormat("json");
     }
@@ -126,6 +127,14 @@ export const SchemaLoader = () => {
         Format
       </button>
       <p className="text-xl">Current format: {format}</p>
+      <label>
+        Загрузить файл
+        <input
+          type="file"
+          accept=".json,.yaml,.yml"
+          onChange={() => console.log("Загрузка")}
+        />
+      </label>
     </div>
   );
 };
