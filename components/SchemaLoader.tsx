@@ -47,8 +47,6 @@ export const SchemaLoader = () => {
       return;
     }
 
-    //let format: "json" | "yaml" | null = null;
-
     // пробуем парсить как JSON
     try {
       JSON.parse(trimedText);
@@ -89,8 +87,20 @@ export const SchemaLoader = () => {
     console.log("API валидация :", isApiValid);
   };
 
-  function toogleFormat() {
-    console.log(format);
+  function toogleFormat(text: string, oldFormat: string | null) {
+    if (oldFormat === "json") {
+      const jsonParsed = JSON.parse(text);
+      const yamlFormat = yaml.dump(jsonParsed);
+      setValidSchema(yamlFormat);
+      setInputText(yamlFormat);
+      setFormat("yaml");
+    } else if (oldFormat === "yaml") {
+      const yamlLoaded = yaml.load(text);
+      const jsonFormat = JSON.stringify(yamlLoaded, null, 2);
+      setValidSchema(jsonFormat);
+      setInputText(jsonFormat);
+      setFormat("json");
+    }
   }
 
   return (
@@ -109,13 +119,13 @@ export const SchemaLoader = () => {
 
       <button
         type="button"
-        onClick={() => toogleFormat()}
+        onClick={() => toogleFormat(inputText, format)}
         className={`${btn} ${notActiveBtn}`}
         disabled={!validSchema}
       >
         Format
       </button>
-      <p>{format}</p>
+      <p className="text-xl">Current format: {format}</p>
     </div>
   );
 };
