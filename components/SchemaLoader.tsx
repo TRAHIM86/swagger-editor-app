@@ -8,6 +8,7 @@ import { checkValidateSchema } from "@/actions/checkValidateSchema";
 import { textarea } from "@/styles/styles";
 import { SchemaType } from "@/types";
 import { Btn } from "./Btn";
+import { ApiWiew } from "./ApiWiew";
 
 export const SchemaLoader = () => {
   // состояние инпута
@@ -131,36 +132,40 @@ export const SchemaLoader = () => {
   }
 
   return (
-    <div className="flex flex-col w-1/4">
-      <textarea
-        value={inputText}
-        onChange={(e) => handleInput(e)}
-        placeholder="Втавьте или напишите верный формат (JSON or YAML)"
-        rows={15}
-        cols={20}
-        className={textarea}
-      />
-
-      <Btn btnText="LOAD" onClickFunc={handleLoad} type="button" />
-      <Btn
-        btnText="FORMAT"
-        onClickFunc={() => toogleFormat(format)}
-        disabled={!validSchema?.isValid}
-        type="button"
-      />
-
-      {errors && <p>{errors}</p>}
-      <p className="text-xl">Current format: {format}</p>
-
-      <label>
-        Загрузить файл
-        <input
-          type="file"
-          accept=".json,.yaml,.yml"
-          onChange={(e) => loadFile(e)}
-          className="hidden"
+    <div className="flex flex-row">
+      <div className="flex flex-col w-1/4">
+        <textarea
+          value={inputText}
+          onChange={(e) => handleInput(e)}
+          placeholder="Втавьте или напишите верный формат (JSON or YAML)"
+          rows={15}
+          cols={20}
+          className={textarea}
         />
-      </label>
+
+        <Btn btnText="LOAD" onClickFunc={handleLoad} type="button" />
+        <Btn
+          btnText="FORMAT"
+          onClickFunc={() => toogleFormat(format)}
+          disabled={!validSchema?.isValid}
+          type="button"
+        />
+
+        {errors && <p>{errors}</p>}
+        <p className="text-xl">Current format: {format}</p>
+
+        <label>
+          Загрузить файл
+          <input
+            type="file"
+            accept=".json,.yaml,.yml"
+            onChange={(e) => loadFile(e)}
+            className="hidden"
+          />
+        </label>
+      </div>
+
+      <ApiWiew />
     </div>
   );
 };
