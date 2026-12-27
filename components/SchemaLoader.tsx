@@ -5,8 +5,9 @@ import { useState } from "react";
 // парсинг формата YAML
 import * as yaml from "js-yaml";
 import { checkValidateSchema } from "@/actions/checkValidateSchema";
-import { btn, notActiveBtn, textarea } from "@/styles/styles";
+import { textarea } from "@/styles/styles";
 import { SchemaType } from "@/types";
+import { Btn } from "./Btn";
 
 export const SchemaLoader = () => {
   // состояние инпута
@@ -93,12 +94,10 @@ export const SchemaLoader = () => {
   // менять форматы json - yaml (только если валидный ответ после проверки!)
   function toogleFormat(text: string, oldFormat: string | null) {
     if (oldFormat === "json") {
-      //const jsonParsed = JSON.parse(text);
-      const yamlFormat = yaml.dump(validSchema);
+      const yamlFormat = yaml.dump(validSchema?.specification);
       setInputText(yamlFormat);
       setFormat("yaml");
     } else if (oldFormat === "yaml") {
-      //const yamlLoaded = yaml.load(text);
       const jsonFormat = JSON.stringify(validSchema?.specification, null, 2);
       setInputText(jsonFormat);
       setFormat("json");
@@ -131,18 +130,15 @@ export const SchemaLoader = () => {
         cols={80}
         className={textarea}
       />
-      <button type="button" onClick={handleLoad} className={btn}>
-        Load
-      </button>
 
-      <button
+      <Btn btnText="LOAD" onClickFunc={handleLoad} type="button" />
+      <Btn
+        btnText="FORMAT"
+        onClickFunc={() => toogleFormat(inputText, format)}
+        disabled={!validSchema?.isValid}
         type="button"
-        onClick={() => toogleFormat(inputText, format)}
-        className={`${btn} ${notActiveBtn}`}
-        disabled={!validSchema}
-      >
-        Format
-      </button>
+      />
+
       <p className="text-xl">Current format: {format}</p>
       <label>
         Загрузить файл
