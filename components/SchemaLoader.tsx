@@ -9,10 +9,11 @@ import { textarea } from "@/styles/styles";
 import { SchemaType } from "@/types";
 import { Btn } from "./Btn";
 import { ApiWiew } from "./ApiWiew";
+import { exampleOpenApi } from "@/constants/data";
 
 export const SchemaLoader = () => {
   // состояние инпута
-  const [inputText, setInputText] = useState("");
+  const [inputText, setInputText] = useState(exampleOpenApi);
 
   // состояние массив ошибок из валидатора openApi
   const [errors, setErrors] = useState<string[] | string>("");
@@ -100,7 +101,7 @@ export const SchemaLoader = () => {
     //console.log("API валидация :", isApiValid);
   };
 
-  console.log("Спецификация :", validSchema?.specification);
+  //console.log("Спецификация :", validSchema?.specification);
 
   // менять форматы json - yaml (только если валидный ответ после проверки!)
   function toogleFormat(oldFormat: string | null) {
@@ -165,7 +166,7 @@ export const SchemaLoader = () => {
         </label>
       </div>
 
-      <ApiWiew />
+      {validSchema && <ApiWiew schemaOprenApi={validSchema} />}
     </div>
   );
 };
