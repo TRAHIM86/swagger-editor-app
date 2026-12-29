@@ -153,6 +153,8 @@ export const SchemaLoader = () => {
         />
 
         {errors && <p>{errors}</p>}
+        {successMsg && <p>{successMsg}</p>}
+
         <p className="text-xl">Current format: {format}</p>
 
         <label>
