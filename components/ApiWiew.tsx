@@ -10,9 +10,12 @@ export const ApiWiew = ({
 }: {
   schemaOprenApi: OpenApiType;
 }) => {
-  // пллоский массив для рендера
+  // пллоский массив. Из него далее получаю new Map для рендера. Сам массив
+  // надо будет для работы с filter, sort, find.
   const arrItems: ArrItem[] = [];
 
+  // new Map - для рендера, чтоюбы под общим ключом "tag" собрать операции
+  // т.е. разделы в запросах (инфа в комментах выше в голове)
   const mapItems = new Map<string, ArrItem[]>();
 
   function getDataFromSchema(schema: OpenApiType) {
@@ -22,9 +25,8 @@ export const ApiWiew = ({
 
     if (!paths) return;
 
+    // перебираем основные запросы (потом можно расширить) - покроет 99%
     for (const [path, pathData] of Object.entries(paths)) {
-      //console.log("pathData :", pathData);
-
       if (pathData) {
         for (const methodData of [
           "get",
@@ -34,8 +36,6 @@ export const ApiWiew = ({
           "patch",
         ] as const) {
           if (!pathData[methodData]) continue;
-
-          //console.log(pathData[methodData].tags);
 
           arrItems.push({
             key: `${path}_${methodData}`,
@@ -49,15 +49,14 @@ export const ApiWiew = ({
         }
       }
     }
-
-    //console.log("arr :", arrItems);
-    getMapItems();
   }
 
   getDataFromSchema(schemaOprenApi);
 
+  console.log("RENDER");
+
+  // функия заполнить на основе массива - new Map
   function getMapItems() {
-    console.log("arrItems :", arrItems);
     arrItems.forEach((item) => {
       if (mapItems.has(item.tag)) {
         const prev = mapItems.get(item.tag);
@@ -69,24 +68,36 @@ export const ApiWiew = ({
         mapItems.set(item.tag, [item]);
       }
     });
+
+    return [...mapItems];
   }
+
+  const renderData = getMapItems();
+  console.log("renderData :", renderData);
 
   return (
     <div className="w-full bg-gray-100 m-2">
-      <h1>OpenApi</h1>
+      <h1 className="text-xl text-gray-500">OpenApi</h1>
       <hr />
       <>
-        {arrItems &&
-          arrItems.map((item) => {
-            if (!item) return null;
+        {renderData &&
+          renderData.map(([tag, items]) => {
+            if (!tag) return null;
 
             return (
-              <div key={item.key}>
-                <div>{item.tag}</div>
-                <div>{item.path}</div>
-                <div>{item.method}</div>
-                <div>{item.summary}</div>
-                <hr />
+              <div key={tag}>
+                <div className="text-xl text-red-500">{tag}</div>
+                {items.map((item) => {
+                  return (
+                    <div key={item.key}>
+                      <div>{item.path}</div>
+                      <div>{item.method}</div>
+                      <div>{item.summary}</div>
+                      <hr className="border-t border-dashed border-gray-400" />
+                    </div>
+                  );
+                })}
+                <hr></hr>
               </div>
             );
           })}
