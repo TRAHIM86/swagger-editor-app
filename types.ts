@@ -50,7 +50,7 @@ export type ArrItem = {
   path: string;
   method: string;
   summary: string | undefined;
-  tags: string[] | undefined;
+  tag: string;
   deprecated: boolean | undefined;
   operation:
     | OpenAPIV3.OperationObject

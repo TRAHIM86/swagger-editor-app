@@ -40,8 +40,8 @@ paths:
   /pet/findByStatus:
     get:
       tags:
-        - Pet
         - Search
+        - Pet
       summary: Finds Pets by status
       parameters:
         - name: status
